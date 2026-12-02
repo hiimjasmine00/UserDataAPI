@@ -61,6 +61,45 @@ void user_data::upload(matjson::Value data, std::string id) {
     });
 }
 
+void user_data::load(std::vector<int> accounts, Function<void(Result<matjson::Value>)> callback, std::string id) {
+    if (!enabled) return;
+
+    spawn(
+        web::WebRequest().get(fmt::format("https://userdataapi.dankmeme.dev/v1/data{}{}&mods={}",
+            accounts.empty() ? "" : "?players=", fmt::join(accounts, ","), id)),
+        [callback = std::move(callback), id = std::move(id)](web::WebResponse res) mutable {
+            if (!res.ok()) {
+                auto errMessage = fmt::format("Failed to load user data: {}", jasmine::web::getString(res));
+                log::error("{}", errMessage);
+                callback(Err(std::move(errMessage)));
+                return;
+            }
+
+            auto json = res.json();
+            if (json.isErr()) {
+                auto errMessage = fmt::format("Failed to parse user data: {}", json.unwrapErr());
+                log::error("{}", errMessage);
+                callback(Err(std::move(errMessage)));
+                return;
+            }
+
+            auto data = std::move(json).unwrap();
+            if (!data.isObject()) {
+                log::error("Invalid user data format");
+                callback(Err("Invalid user data format"));
+                return;
+            }
+
+            matjson::Value dataValues = matjson::Value::object();
+            for (auto& [k, v] : data) {
+                if (v.isObject()) dataValues.set(k, std::move(v[id]));
+            }
+
+            callback(Ok(std::move(dataValues)));
+        }
+    );
+}
+
 template <class U, class T>
 void applyData(T* node, int id, const std::unordered_map<int, matjson::Value>& dataValues) {
     node->setUserFlag("downloading"_spr, false);

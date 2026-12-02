@@ -2,7 +2,7 @@
 #include <fmt/format.h>
 #include <Geode/cocos/base_nodes/CCNode.h>
 #if defined(USER_DATA_API_EVENTS) || defined(GEODE_DEFINE_EVENT_EXPORTS)
-#include <Geode/loader/EventExport.hpp>
+#include <Geode/loader/Dispatch.hpp>
 #endif
 #include <matjson.hpp>
 
@@ -63,16 +63,47 @@ namespace user_data {
     /// Uploads user data to the User Data API.
     /// @param data The user data to upload as a matjson::Value
     /// @param id The ID to upload data for (Defaults to your mod ID)
-    GEODE_EVENT_EXPORT_ID(void, upload, (matjson::Value data, std::string id = GEODE_MOD_ID), (data, id), "hiimjasmine00.user_data_api/user_data::upload");
+    GEODE_EVENT_EXPORT_CALL(
+        void, upload, (matjson::Value data, std::string id = GEODE_MOD_ID),
+        (std::move(data), std::move(id)), "hiimjasmine00.user_data_api/user_data::upload"
+    );
+
+    /// Loads user data from the User Data API.
+    /// @param accounts The list of account IDs to load data for
+    /// @param callback The callback to call with the loaded data
+    /// @param id The ID to load data for (Defaults to your mod ID)
+    GEODE_EVENT_EXPORT_CALL(
+        void, load, (std::vector<int> accounts, geode::Function<void(geode::Result<matjson::Value>)> callback, std::string id = GEODE_MOD_ID),
+        (std::move(accounts), std::move(callback), std::move(id)), "hiimjasmine00.user_data_api/user_data::load"
+    );
     #elif defined(GEODE_DEFINE_EVENT_EXPORTS)
     /// Uploads user data to the User Data API.
     /// @param data The user data to upload as a matjson::Value
     /// @param id The ID to upload data for (Defaults to your mod ID)
-    GEODE_EVENT_EXPORT_DEFINE(void, upload, (matjson::Value data, std::string id = GEODE_MOD_ID), (data, id), "hiimjasmine00.user_data_api/user_data::upload");
+    GEODE_EVENT_EXPORT_DEFINE(
+        void, upload, (matjson::Value data, std::string id = GEODE_MOD_ID),
+        (std::move(data), std::move(id)), "hiimjasmine00.user_data_api/user_data::upload"
+    );
+
+    /// Loads user data from the User Data API.
+    /// @param accounts The list of account IDs to load data for
+    /// @param callback The callback to call with the loaded data
+    /// @param id The ID to load data for (Defaults to your mod ID)
+    GEODE_EVENT_EXPORT_DEFINE(
+        void, load, (std::vector<int> accounts, geode::Function<void(geode::Result<matjson::Value>)> callback, std::string id = GEODE_MOD_ID),
+        (std::move(accounts), std::move(callback), std::move(id)), "hiimjasmine00.user_data_api/user_data::load"
+    );
     #else
     /// Uploads user data to the User Data API.
     /// @param data The user data to upload as a matjson::Value
     /// @param id The ID to upload data for (Defaults to your mod ID)
     void USER_DATA_API_DLL upload(matjson::Value data, std::string id = GEODE_MOD_ID);
+
+    /// Loads user data from the User Data API.
+    /// @param accounts The list of account IDs to load data for
+    /// @param callback The callback to call with the loaded data
+    /// @param id The ID to load data for (Defaults to your mod ID)
+    void USER_DATA_API_DLL load(
+        std::vector<int> accounts, geode::Function<void(geode::Result<matjson::Value>)> callback, std::string id = GEODE_MOD_ID);
     #endif
 }

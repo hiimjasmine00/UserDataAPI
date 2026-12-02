@@ -1,4 +1,7 @@
 # User Data API Changelog
+## v3.1.0 (2026-12-02)
+- Added a method to load data via the server without needing to access node data
+
 ## v3.0.1 (2026-11-27)
 - Fixed a bug where the mod would crash on loading account comments on Windows
 
